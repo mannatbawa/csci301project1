@@ -23,6 +23,7 @@ public class MainActivity extends AppCompatActivity {
 
     // used in the timer feature
     private boolean running = false;
+    private boolean flagMode = false;
     private int seconds = 0;
 
     // save the TextViews of all cells in an array, so later on,
@@ -68,6 +69,7 @@ public class MainActivity extends AppCompatActivity {
             }
         }
 
+        game = new MinesweeperExpert();
         running = true;
         game.startGame();
         runTimer();
@@ -82,6 +84,16 @@ public class MainActivity extends AppCompatActivity {
         return -1;
     }
 
+    public void toggleFlag(View view){
+        TextView toggle = (TextView) view;
+        flagMode = !flagMode;
+        if (flagMode){
+            toggle.setText(getString(R.string.flag));
+        }
+        else {
+            toggle.setText(getString(R.string.pick));
+        }
+    }
     public void onClickTV(View view){
         TextView tv = (TextView) view;
         int n = findIndexOfCellTextView(tv);
@@ -94,6 +106,31 @@ public class MainActivity extends AppCompatActivity {
         }else {
             tv.setTextColor(Color.GRAY);
             tv.setBackgroundColor(Color.LTGRAY);
+        }
+
+        if (flagMode){
+            if (tv.getText().equals(getString(R.string.flag))){
+                tv.setText("");
+            }
+            else{
+                tv.setText(getString(R.string.flag));
+            }
+        }
+        else{
+            if (game.hasMine(i,j)){
+                tv.setText(getString(R.string.mine));
+                running = false;
+            }
+            else{
+                int surroundings = game.getNumber(i,j);
+                if (surroundings == 0){
+                    tv.setText("");
+                }
+                else{
+                    tv.setText(String.valueOf(surroundings));
+                }
+
+            }
         }
     }
 
