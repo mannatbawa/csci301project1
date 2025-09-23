@@ -26,6 +26,8 @@ public class MainActivity extends AppCompatActivity {
     private boolean flagMode = false;
     private int seconds = 0;
 
+    private int flagsRemaining = 0;
+
     // save the TextViews of all cells in an array, so later on,
     // when a TextView is clicked, we know which cell it is
     private ArrayList<TextView> cell_tvs;
@@ -71,6 +73,8 @@ public class MainActivity extends AppCompatActivity {
 
         game = new MinesweeperExpert();
         running = true;
+        flagsRemaining = 5;
+        updateRemainingFlags();
         game.startGame();
         runTimer();
 
@@ -106,12 +110,17 @@ public class MainActivity extends AppCompatActivity {
                 if (game.isFlagged(i, j)) {
                     game.setFlag(i, j, false);
                     tv.setText("");
-                    tv.setTextColor(Color.GRAY);
-                    tv.setBackgroundColor(Color.GRAY);
+                    flagsRemaining++;
+                    updateRemainingFlags();
+                    tv.setTextColor(Color.LTGRAY);
+                    tv.setBackgroundColor(Color.parseColor("lime"));
                 } else {
-                    game.setFlag(i, j, true);
-                    tv.setText(getString(R.string.flag));
-
+                    if (flagsRemaining > 0){
+                        game.setFlag(i, j, true);
+                        tv.setText(getString(R.string.flag));
+                        flagsRemaining--;
+                        updateRemainingFlags();
+                    }
                 }
             }
         }
@@ -208,5 +217,10 @@ public class MainActivity extends AppCompatActivity {
                 handler.postDelayed(this, 1000);
             }
         });
+    }
+
+    private void updateRemainingFlags() {
+        TextView flagNumber = findViewById(R.id.textView10);
+        flagNumber.setText(String.valueOf(flagsRemaining));
     }
 }
