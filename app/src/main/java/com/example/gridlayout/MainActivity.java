@@ -122,8 +122,7 @@ public class MainActivity extends AppCompatActivity {
 
             if (game.hasMine(i,j)) {
                 tv.setText(getString(R.string.mine));
-                tv.setTextColor(Color.RED);
-                tv.setBackgroundColor(Color.BLACK);
+                tv.setBackgroundColor(Color.RED);
                 running = false;
                 endGame(false);
             } else {

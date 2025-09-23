@@ -9,8 +9,6 @@
     android:layout_marginBottom="2dp"
     android:height="64dp"
     android:width="64dp"
-    android:text="00"
-    android:textSize="32sp"
-    android:clickable="true"
+    android:textSize="25sp"
     android:textAlignment="center">
 </TextView>
