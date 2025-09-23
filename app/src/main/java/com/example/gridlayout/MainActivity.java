@@ -1,9 +1,9 @@
 package com.example.gridlayout;
 
-import com.example.gridlayout.MinesweeperExpert;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.gridlayout.widget.GridLayout;
 
+import android.content.Intent;
 import android.content.res.Resources;
 import android.graphics.Color;
 import android.os.Bundle;
@@ -53,8 +53,8 @@ public class MainActivity extends AppCompatActivity {
             for (int j=0; j< COLUMN_COUNT; j++) {
                 TextView tv = (TextView) li.inflate(R.layout.custom_cell_layout, grid, false);
                 //tv.setText(String.valueOf(i)+String.valueOf(j));
-                tv.setTextColor(Color.GRAY);
-                tv.setBackgroundColor(Color.GRAY);
+                tv.setTextColor(Color.GREEN);
+                tv.setBackgroundColor(Color.parseColor("lime"));
                 tv.setOnClickListener(this::onClickTV);
 
                 GridLayout.LayoutParams lp = (GridLayout.LayoutParams) tv.getLayoutParams();
@@ -99,38 +99,97 @@ public class MainActivity extends AppCompatActivity {
         int n = findIndexOfCellTextView(tv);
         int i = n/COLUMN_COUNT;
         int j = n%COLUMN_COUNT;
-        tv.setText(String.valueOf(i)+String.valueOf(j));
-        if (tv.getCurrentTextColor() == Color.GRAY) {
-            tv.setTextColor(Color.GREEN);
-            tv.setBackgroundColor(Color.parseColor("lime"));
-        }else {
-            tv.setTextColor(Color.GRAY);
-            tv.setBackgroundColor(Color.LTGRAY);
-        }
+
 
         if (flagMode){
-            if (tv.getText().equals(getString(R.string.flag))){
-                tv.setText("");
-            }
-            else{
-                tv.setText(getString(R.string.flag));
+            if (!game.isRevealed(i,j)) {
+                if (game.isFlagged(i, j)) {
+                    game.setFlag(i, j, false);
+                    tv.setText("");
+                    tv.setTextColor(Color.GRAY);
+                    tv.setBackgroundColor(Color.GRAY);
+                } else {
+                    game.setFlag(i, j, true);
+                    tv.setText(getString(R.string.flag));
+
+                }
             }
         }
-        else{
-            if (game.hasMine(i,j)){
-                tv.setText(getString(R.string.mine));
-                running = false;
+        else {
+            if (game.isFlagged(i,j) || game.isRevealed(i,j)) {
+                return;
             }
-            else{
-                int surroundings = game.getNumber(i,j);
-                if (surroundings == 0){
+
+            if (game.hasMine(i,j)) {
+                tv.setText(getString(R.string.mine));
+                tv.setTextColor(Color.RED);
+                tv.setBackgroundColor(Color.BLACK);
+                running = false;
+                endGame(false);
+            } else {
+                game.setRevealed(i, j, true);
+
+                int surroundings = game.getNumber(i, j);
+                if (surroundings == 0) {
                     tv.setText("");
-                }
-                else{
+                    tv.setBackgroundColor(Color.LTGRAY);
+                    transitiveReveal(i, j);
+                } else {
                     tv.setText(String.valueOf(surroundings));
+                    tv.setTextColor(Color.BLACK);
+                    tv.setBackgroundColor(Color.LTGRAY);
                 }
 
+                checkEndGame();
             }
+        }
+    }
+
+    // to reveal adjacent zeroes
+
+    private void transitiveReveal(int row, int col){
+        for (int i = row - 1; i <= row + 1; i++) {
+            for (int j = col - 1; j <= col + 1; j++) {
+                if (i < ROW_COUNT && j < COLUMN_COUNT && i >= 0 && j >= 0) {
+                    if (!game.isRevealed(i,j) && !game.hasMine(i,j) && !game.isFlagged(i,j)) {
+                        game.setRevealed(i,j,true);
+                        TextView adjacent = cell_tvs.get(i * COLUMN_COUNT + j);
+                        int value = game.getNumber(i,j);
+
+                        if (value == 0) {
+                            adjacent.setText("");
+                            adjacent.setBackgroundColor(Color.LTGRAY);
+                            transitiveReveal(i,j);
+                        } else {
+                            adjacent.setText(String.valueOf(value));
+                            adjacent.setTextColor(Color.BLACK);
+                            adjacent.setBackgroundColor(Color.LTGRAY);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private void endGame(boolean won){
+        running = false;
+        Intent intent = new Intent(this, DisplayResultsActivity.class);
+        intent.putExtra("time", seconds);
+        intent.putExtra("won", won);
+        startActivity(intent);
+    }
+
+    private void checkEndGame(){
+        int revealedCorrectly = 0;
+        for (int i = 0; i < 10; i++){
+            for (int j= 0; j < 10; j++){
+                if (!game.hasMine(i,j) && game.isRevealed(i,j)){
+                    revealedCorrectly++;
+                }
+            }
+        }
+        if (revealedCorrectly == 95) {
+            endGame(true);
         }
     }
 

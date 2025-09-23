@@ -35,9 +35,27 @@ public class MinesweeperExpert {
     public void toggleFlagOrDig(){
 
     }
+
+    //lots of helpers
     public boolean hasMine(int row, int col) {
         return mine_locations[row][col];
     }
+    public boolean isRevealed(int row, int col) {
+        return location_dug[row][col];
+    }
+    public void setRevealed(int row, int col, boolean reveal) {
+        location_dug[row][col] = reveal;
+    }
+
+    public void setFlag(int row, int col, boolean flag) {
+        flagged[row][col] = flag;
+    }
+
+    public boolean isFlagged(int row, int col) {
+        return flagged[row][col];
+    }
+
+
 
     public int getNumber(int row, int col){
         int mines_around = 0;
